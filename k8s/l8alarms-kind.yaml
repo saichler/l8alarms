@@ -20,7 +20,7 @@ metadata:
 # no Postgres pod at all, implying they expect an externally-managed
 # instance (cloud-managed in GKE, a pre-existing host instance in
 # local/bare-metal — matching how run-local.sh starts postgres separately
-# via `docker run saichler/unsecure-postgres`). This KIND cluster needs its
+# via `docker run registry.layer-8.dev:44443/library/unsecure-postgres`). This KIND cluster needs its
 # own, so we run one using the alm-postgres base image directly — its
 # ENTRYPOINT is commented out in l8secure/postgres/Dockerfile (the same bug
 # already found and reported in l8utils's own postgres-unsecure image), so
@@ -46,7 +46,7 @@ spec:
       hostNetwork: true
       containers:
         - name: alm-postgres
-          image: saichler/alm-postgres:latest
+          image: alm-postgres:latest
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh"]
           args: ["-c", "/start-postgres.sh admin admin admin 5432 && sleep infinity"]
@@ -91,7 +91,7 @@ spec:
       hostNetwork: true
       containers:
         - name: alm-vnet
-          image: saichler/alm-vnet:latest
+          image: registry.layer-8.dev:44443/alm/alm-vnet:latest
           imagePullPolicy: IfNotPresent
           env:
             - name: NODE_IP
@@ -141,7 +141,7 @@ spec:
       hostNetwork: true
       containers:
         - name: alm
-          image: saichler/alm:latest
+          image: registry.layer-8.dev:44443/alm/alm:latest
           imagePullPolicy: IfNotPresent
           env:
             - name: NODE_IP
@@ -184,7 +184,7 @@ spec:
       hostNetwork: true
       containers:
         - name: alm-web
-          image: saichler/alm-web:latest
+          image: registry.layer-8.dev:44443/alm/alm-web:latest
           imagePullPolicy: IfNotPresent
           env:
             - name: NODE_IP
