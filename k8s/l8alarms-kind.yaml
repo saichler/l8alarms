@@ -139,6 +139,22 @@ spec:
       # connection refused. Putting alm on the same network layer as
       # alm-vnet fixes discovery for this KIND-only verification manifest.
       hostNetwork: true
+      initContainers:
+        # Wait for the vnet on this node before starting: services connect to
+        # $NODE_IP and panic if the vnet does not answer their first requests.
+        # The extra sleep lets a vnet that just opened its port finish starting.
+        - name: wait-for-vnet
+          image: registry.layer-8.dev:44443/alm/alm:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - for p in 10005; do until nc -z -w 2 "$NODE_IP" "$p"; do echo "waiting for vnet $NODE_IP:$p"; sleep 2; done; done; sleep 10
+          env:
+            - name: NODE_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP
       containers:
         - name: alm
           image: registry.layer-8.dev:44443/alm/alm:latest
@@ -182,6 +198,22 @@ spec:
         app: alm-web
     spec:
       hostNetwork: true
+      initContainers:
+        # Wait for the vnet on this node before starting: services connect to
+        # $NODE_IP and panic if the vnet does not answer their first requests.
+        # The extra sleep lets a vnet that just opened its port finish starting.
+        - name: wait-for-vnet
+          image: registry.layer-8.dev:44443/alm/alm-web:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - for p in 10005; do until nc -z -w 2 "$NODE_IP" "$p"; do echo "waiting for vnet $NODE_IP:$p"; sleep 2; done; done; sleep 10
+          env:
+            - name: NODE_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP
       containers:
         - name: alm-web
           image: registry.layer-8.dev:44443/alm/alm-web:latest
