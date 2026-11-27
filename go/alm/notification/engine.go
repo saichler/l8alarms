@@ -40,7 +40,12 @@ func (e *Engine) Notify(alarm *alm.Alarm, action ifs.Action, suppressNotificatio
 	isStateChange := action == ifs.PUT || action == ifs.PATCH
 
 	for _, raw := range policiesRaw {
-		policy := raw.(*alm.NotificationPolicy)
+		// An empty result comes back as one nil element (GetEntitiesByQuery
+		// does not filter nils), so the type is always checked.
+		policy, ok := raw.(*alm.NotificationPolicy)
+		if !ok || policy == nil {
+			continue
+		}
 		if !matchesPolicy(alarm, policy, isStateChange) {
 			continue
 		}

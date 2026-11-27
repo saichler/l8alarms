@@ -44,7 +44,10 @@ func (s *Scheduler) Schedule(alarm *alm.Alarm, vnic ifs.IVNic) {
 	}
 
 	for _, raw := range policiesRaw {
-		policy := raw.(*alm.EscalationPolicy)
+		policy, ok := raw.(*alm.EscalationPolicy)
+		if !ok || policy == nil {
+			continue // an empty result is one nil element
+		}
 		if !matchesEscalationPolicy(alarm, policy) {
 			continue
 		}
