@@ -91,7 +91,10 @@ func archiveSymptoms(rootAlarmId, archivedBy string, vnic ifs.IVNic) error {
 	}
 
 	for _, raw := range symptomsRaw {
-		symptom := raw.(*alm.Alarm)
+		symptom, ok := raw.(*alm.Alarm)
+		if !ok || symptom == nil {
+			continue // an empty result is one nil element
+		}
 		if err := ArchiveAlarm(symptom.AlarmId, archivedBy, vnic); err != nil {
 			return err
 		}

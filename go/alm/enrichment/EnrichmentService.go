@@ -89,7 +89,9 @@ func (s *EnrichmentService) Get(elements ifs.IElements, vnic ifs.IVNic) ifs.IEle
 	}
 	activeAlarms := make([]*alm.Alarm, 0, len(activeAlarmsRaw))
 	for _, raw := range activeAlarmsRaw {
-		activeAlarms = append(activeAlarms, raw.(*alm.Alarm))
+		if a, ok := raw.(*alm.Alarm); ok && a != nil { // an empty result is one nil element
+			activeAlarms = append(activeAlarms, a)
+		}
 	}
 
 	// Enrich the topology with alarm overlay data
